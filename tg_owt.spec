@@ -1,6 +1,6 @@
-%global commit0 642ddb107b42da7c8d152401b71cd429475e5266
+%global commit0 a9aea5d1b0bb02a9646941906d671186e9b8bace
 %global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
-%global date 20261116
+%global date 20261201
 
 %define major 0
 %define libname %mklibname %{name}
@@ -15,6 +15,7 @@ Release: 1
 # abseil-cpp - ASL 2.0
 # libsrtp - BSD
 # libyuv - BSD
+# sframe - BSD
 # pffft - BSD
 # rnnoise - BSD
 # usrsctp - BSD
@@ -22,14 +23,12 @@ License: BSD and ASL 2.0
 Summary: WebRTC library for the Telegram messenger
 URL: https://github.com/desktop-app/tg_owt
 Source0: https://github.com/desktop-app/tg_owt/archive/%{commit0}/%{name}-%{shortcommit0}.tar.gz
-#Source1: https://github.com/cisco/libsrtp/archive/refs/tags/v2.6.0.tar.gz
 
-# OpenSSL 4 ASN.1 accessors and the GCC 16 cstdint include are upstream
-# as of ec71c06. 642ddb1 is the snapshot paired with Telegram Desktop 7.4.5.
-Patch2: tg_owt-system-yuv.patch
-Patch3: tg_owt-20211226-system-absl.patch
-#Patch5: https://github.com/desktop-app/tg_owt/pull/123.patch
-Patch6: tg_owt-absl-25.08.patch
+# a9aea5d is the snapshot prepare.py pins for Telegram Desktop 7.5.
+# The tarball carries the libyuv, libsrtp and sframe submodules.
+# Cooker abseil 20260817 meets the packaged-build requirement (>= 20260107).
+# Cooker libyuv is still LIBYUV_VERSION 1892 (2024-07-29); this pin is 1974.
+# Cooker libsrtp is 2.7.0; this pin is 2.8.0. sframe has no system package.
 
 BuildRequires: pkgconfig(alsa)
 BuildRequires: pkgconfig(libavcodec)
@@ -43,7 +42,6 @@ BuildRequires: pkgconfig(opus)
 BuildRequires: pkgconfig(protobuf)
 BuildRequires: pkgconfig(openh264)
 BuildRequires: pkgconfig(vpx)
-BuildRequires: pkgconfig(libyuv)
 BuildRequires: pkgconfig(libevent)
 BuildRequires: pkgconfig(x11)
 BuildRequires: pkgconfig(xcomposite)
@@ -58,9 +56,7 @@ BuildRequires: pkgconfig(gbm)
 BuildRequires: pkgconfig(libdrm)
 BuildRequires: pkgconfig(gl)
 BuildRequires: pkgconfig(egl)
-BuildRequires: pkgconfig(libsrtp2)
 BuildRequires: cmake(absl)
-BuildRequires: cmake(Crc32c)
 
 BuildRequires: cmake
 BuildRequires: ninja
@@ -82,6 +78,9 @@ Provides: bundled(portaudio) = 0~git
 Provides: bundled(sigslot) = 0~git
 Provides: bundled(spl_sqrt_floor) = 0~git
 Provides: bundled(usrsctp) = 1.0.0~gitbee946a
+Provides: bundled(libyuv) = 0~git1e2e3a3
+Provides: bundled(libsrtp) = 2.8.0~git24b3bf8
+Provides: bundled(sframe) = 0~git6a37f06
 Summary:	OpenWebRTC library for the Telegram messenger
 Group:		System/Libraries
 # Renamed 2025-02-26 before 6.0
@@ -107,7 +106,6 @@ Requires: pkgconfig(opus)
 Requires: pkgconfig(protobuf)
 Requires: pkgconfig(openh264)
 Requires: pkgconfig(vpx)
-Requires: pkgconfig(libyuv)
 Requires: pkgconfig(libevent)
 Requires: pkgconfig(x11)
 Requires: pkgconfig(xcomposite)
@@ -125,14 +123,10 @@ Requires: cmake(absl)
 %{summary}.
 
 %prep
-%autosetup -n %{name}-%{commit0} -p1 
-#-a 1
-# Make sure nothing pulls in superfluous bundled libraries
-rm -rf src/third_party/libvpx cmake/libvpx.cmake src/third_party/openh264 cmake/libopenh264.cmake src/third_party/libyuv cmake/libyuv.cmake src/third_party/abseil-cpp cmake/libabsl.cmake
-#mv crc32c-*/* src/third_party/crc32c/src
-#rm -rf crc32c-*
-#rmdir src/third_party/libsrtp
-#mv libsrtp-* src/third_party/libsrtp
+%autosetup -n %{name}-%{commit0} -p1
+# System copies: abseil, libvpx, openh264.
+# libyuv, libsrtp and sframe stay in the tarball (see the header comment).
+rm -rf src/third_party/libvpx cmake/libvpx.cmake src/third_party/openh264 cmake/libopenh264.cmake src/third_party/abseil-cpp cmake/libabsl.cmake
 
 %build
 # CMAKE_BUILD_TYPE should always be Release due to some hardcoded checks.
