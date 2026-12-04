@@ -23,6 +23,8 @@ License: BSD and ASL 2.0
 Summary: WebRTC library for the Telegram messenger
 URL: https://github.com/desktop-app/tg_owt
 Source0: https://github.com/desktop-app/tg_owt/archive/%{commit0}/%{name}-%{shortcommit0}.tar.gz
+# absl 20260817 no longer provides a global nullptr_t.
+Patch0: tg_owt-nullptr_t.patch
 
 # a9aea5d is the snapshot prepare.py pins for Telegram Desktop 7.5.
 # The tarball carries the libyuv, libsrtp and sframe submodules.

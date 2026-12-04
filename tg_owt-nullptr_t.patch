@@ -1,0 +1,14 @@
+diff -ruN -U4 a/src/rtc_base/ssl_stream_adapter.h b/src/rtc_base/ssl_stream_adapter.h
+--- a/src/rtc_base/ssl_stream_adapter.h	2026-12-04 22:33:26.597792964 +0100
++++ b/src/rtc_base/ssl_stream_adapter.h	2026-12-04 22:33:26.597871255 +0100
+@@ -128,9 +128,9 @@
+   ABSL_DEPRECATE_AND_INLINE()
+   static std::unique_ptr<SSLStreamAdapter> Create(
+       std::unique_ptr<StreamInterface> stream,
+       absl::AnyInvocable<void(SSLHandshakeError)> handshake_error,
+-      nullptr_t /*field_trials*/) {
++      std::nullptr_t /*field_trials*/) {
+     return Create(std::move(stream), std::move(handshake_error));
+   }
+ 
+   static absl_nonnull std::unique_ptr<SSLStreamAdapter> Create(
