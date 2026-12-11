@@ -1,6 +1,6 @@
-%global commit0 3c0cd50d09e268004a9b83702692760da415e3e4
+%global commit0 b0f60203a4348eb4062346a18276170a499f9234
 %global shortcommit0 %(c=%{commit0}; echo ${c:0:7})
-%global date 20261208
+%global date 20261209
 
 %define major 0
 %define libname %mklibname %{name}
@@ -26,13 +26,16 @@ Source0: https://github.com/desktop-app/tg_owt/archive/%{commit0}/%{name}-%{shor
 # absl 20260817 no longer provides a global nullptr_t.
 Patch0: tg_owt-nullptr_t.patch
 
-# 3c0cd50 is the snapshot prepare.py pins for Telegram Desktop 7.5.2.
-# The tarball carries the libyuv, libsrtp and sframe submodules.
+# b0f6020 is the snapshot prepare.py pins for Telegram Desktop 7.5.3.
+# The tarball carries the libyuv, libsrtp, sframe and abseil submodules.
+# Packaged builds delete abseil and use the system copy.
 # Cooker abseil 20260817 meets the packaged-build requirement (>= 20260107).
-# Cooker libyuv is still LIBYUV_VERSION 1892 (2024-07-29); this pin is 1974.
+# Cooker libyuv is still LIBYUV_VERSION 1892; this pin is 1974.
 # Cooker libsrtp is 2.7.0; this pin is 2.8.3. sframe has no system package.
+# Packaged builds link the system dav1d.
 
 BuildRequires: pkgconfig(alsa)
+BuildRequires: pkgconfig(dav1d)
 BuildRequires: pkgconfig(libavcodec)
 BuildRequires: pkgconfig(libavformat)
 BuildRequires: pkgconfig(libavutil)
